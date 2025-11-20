@@ -1,0 +1,24 @@
+{
+  "task": {
+    "type": "community-kubernetes.ConfigMapLookup",
+    "properties": [
+      {
+        "name": "_ci",
+        "value": {
+          "properties": [
+            {
+              "name": "namespace",
+              "value": "default",
+              "kind": "CI",
+              "category": "input",
+              "password": false
+            }
+          ]
+        },
+        "kind": "CI",
+        "category": "input",
+        "password": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+    "task": {
+        "type": "community-kubernetes.GetConfigMap",
+        "properties": [
+            {
+                "name": "namespace",
+                "value": "default",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "configMapName",
+                "value": "the-config-map",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "dataField",
+                "value": "the-field",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            }
+        ]
+    }
+}

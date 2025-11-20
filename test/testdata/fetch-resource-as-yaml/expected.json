@@ -1,0 +1,1 @@
+{"exitCode":0,"outputProperties":{"result":"apiVersion: group/v1\nkind: TheKind\nmetadata:\n    annotations:\n        a1: value1\n        a2: valuex\n        a3: valuey\n    labels:\n        label1: value1\n        label2: valuex\n        label3: valuey\n    name: thekinds\n    namespace: testns\n"},"reportingRecords":[]}

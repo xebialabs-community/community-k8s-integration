@@ -1,0 +1,1 @@
+{"exitCode":0,"outputProperties":{"result":{"persistentVolumeClaims":[{"metadata":{"name":"the-persistent-volume-claim","namespace":"default"},"spec":{"accessModes":["ReadWriteMany","ReadWriteOne"],"resources":{"requests":{"storage":"0"}},"volumeName":"the-persistent-volume"},"status":{}}]}},"reportingRecords":[]}

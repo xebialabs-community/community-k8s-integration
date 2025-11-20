@@ -1,0 +1,14 @@
+{
+    "task": {
+        "type": "community-kubernetes.DeleteNamespace",
+        "properties": [
+            {
+                "name": "namespace",
+                "value": "default",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            }
+        ]
+    }
+}

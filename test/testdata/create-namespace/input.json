@@ -1,0 +1,14 @@
+{
+    "task": {
+        "type": "community-kubernetes.CreateNamespace",
+        "properties": [
+            {
+                "name": "namespace",
+                "value": "not-default",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            }
+        ]
+    }
+}

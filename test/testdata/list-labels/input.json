@@ -1,0 +1,38 @@
+{
+    "task": {
+        "type": "community-kubernetes.ListLabels",
+        "properties": [
+            {
+                "name": "group",
+                "value": "group",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "version",
+                "value": "version",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "kind",
+                "value": "TheKind",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "resourceName",
+                "value": "thekinds",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "namespace",
+                "value": "testns",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            }
+        ]
+    }
+}

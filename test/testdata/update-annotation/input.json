@@ -1,0 +1,50 @@
+{
+    "task": {
+        "type": "community-kubernetes.UpdateAnnotation",
+        "properties": [
+            {
+                "name": "group",
+                "value": "group",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "version",
+                "value": "version",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "kind",
+                "value": "TheKind",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "resourceName",
+                "value": "thekinds",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "namespace",
+                "value": "testns",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "annotation",
+                "value": "a1",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "annotationValue",
+                "value": "new-value",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            }
+        ]
+    }
+}

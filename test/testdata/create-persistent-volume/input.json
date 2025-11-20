@@ -1,0 +1,46 @@
+{
+  "task": {
+    "type": "community-kubernetes.CreatePersistentVolume",
+    "properties": [
+      {
+        "name": "pvName",
+        "value": "new-persistent-volume",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "capacity",
+        "value": {
+          "storage": "5Gi"
+        },
+        "kind": "MAP_STRING_STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "accessModes",
+        "value": [
+          "ReadWriteOnce"
+        ],
+        "kind": "LIST_OF_STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "persistentVolumeSource",
+        "value": "HostPath",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "pvsPath",
+        "value": "/tmp/myVolumeData",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      }
+    ]
+  }
+}

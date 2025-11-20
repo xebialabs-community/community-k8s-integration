@@ -1,0 +1,28 @@
+{
+  "task": {
+    "type": "community-kubernetes.DeleteResource",
+    "properties": [
+      {
+        "name": "resourceName",
+        "value": "pod2",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "kind",
+        "value": "pod",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "namespace",
+        "value": "default",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      }
+    ]
+  }
+}

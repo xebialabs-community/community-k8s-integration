@@ -1,0 +1,35 @@
+{
+    "task": {
+        "type": "community-kubernetes.CheckPodStatus",
+        "properties": [
+            {
+                "name": "namespace",
+                "value": "default",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },
+            {
+                "name": "labelSelector",
+                "value": "app=nginx",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },
+            {
+                "name": "retry",
+                "value": 1,
+                "kind": "NUMBER",
+                "category": "input",
+                "password": false
+            },
+            {
+                "name": "delay",
+                "value": 1,
+                "kind": "NUMBER",
+                "category": "input",
+                "password": false
+            }
+        ]
+    }
+}

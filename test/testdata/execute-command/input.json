@@ -1,0 +1,42 @@
+{
+  "task": {
+    "type": "community-kubernetes.ExecCommand",
+    "properties": [
+      {
+        "name": "podName",
+        "value": "test-exec",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "namespace",
+        "value": "test-namespace",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "containerName",
+        "value": "",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "command",
+        "value": "echo 12345",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "returnResult",
+        "value": true,
+        "kind": "BOOLEAN",
+        "category": "input",
+        "password": false
+      }
+    ]
+  }
+}

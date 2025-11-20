@@ -1,0 +1,26 @@
+{
+    "task": {
+        "type": "community-kubernetes.PatchSecret",
+        "properties": [
+            {
+                "name": "namespace",
+                "value": "default",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "secretName",
+                "value": "initial-secret",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },{
+                "name": "data",
+                "value": {"password": "password"},
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            }
+        ]
+    }
+}

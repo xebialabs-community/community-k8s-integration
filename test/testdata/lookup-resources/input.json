@@ -1,0 +1,31 @@
+{
+  "task": {
+    "type": "community-kubernetes.KindResourceLookup",
+    "properties": [
+      {
+        "name": "_ci",
+        "value": {
+          "properties": [
+            {
+              "name": "testns",
+              "value": "default",
+              "kind": "CI",
+              "category": "input",
+              "password": false
+            },
+            {
+              "name": "kind",
+              "value": "TheKind",
+              "kind": "CI",
+              "category": "input",
+              "password": false
+            }
+          ]
+        },
+        "kind": "CI",
+        "category": "input",
+        "password": false
+      }
+    ]
+  }
+}

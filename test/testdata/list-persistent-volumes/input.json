@@ -1,0 +1,6 @@
+{
+  "task": {
+    "type": "community-kubernetes.ListPersistentVolumes",
+    "properties": []
+  }
+}
