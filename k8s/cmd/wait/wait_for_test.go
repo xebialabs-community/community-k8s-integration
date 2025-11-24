@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/digital-ai/community-k8s-integration/test"
+	"github.com/digital-ai/community-release-k8s-integration/test"
 	appsV1 "k8s.io/api/apps/v1"
 	v12 "k8s.io/api/batch/v1"
 	coreV1 "k8s.io/api/core/v1"

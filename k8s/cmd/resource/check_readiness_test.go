@@ -3,8 +3,8 @@ package resource
 import (
 	"context"
 	"fmt"
-	"github.com/digital-ai/community-k8s-integration/k8s/cmd/wait"
-	"github.com/digital-ai/community-k8s-integration/test"
+	"github.com/digital-ai/community-release-k8s-integration/k8s/cmd/wait"
+	"github.com/digital-ai/community-release-k8s-integration/test"
 	appsV1 "k8s.io/api/apps/v1"
 	coreV1 "k8s.io/api/core/v1"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"

@@ -73,7 +73,7 @@
         <property name="testConnectionScript" default="community-kubernetes.TestConnection" hidden="true" />
     </type>
 
-    <type type="community-container.RemoteCommand" extends="xlrelease.ContainerTask" virtual="true">
+    <type type="community-kubernetes.RemoteCommand" extends="xlrelease.ContainerTask" virtual="true">
         <!-- task UI properties -->
         <property name="iconLocation" default="kubernetes-logo.svg" hidden="true"/>
         <property name="taskColor" hidden="true" default="#009CDB"/>
@@ -87,11 +87,11 @@
         <property name="errorMessage" kind="string" category="output" />
     </type>
 
-    <type type="community-kubernetes.K8sCommand" extends="community-container.RemoteCommand" virtual="true">
+    <type type="community-kubernetes.K8sCommand" extends="community-kubernetes.RemoteCommand" virtual="true">
         <property name="commandResponse" kind="map_string_string" category="output" />
     </type>
 
-    <type type="community-kubernetes.SecureK8sCommand" extends="community-container.RemoteCommand" virtual="true">
+    <type type="community-kubernetes.SecureK8sCommand" extends="community-kubernetes.RemoteCommand" virtual="true">
         <property name="secureResponse" kind="string" category="output" password="true"/>
     </type>
 
@@ -474,7 +474,7 @@
     </type>
 
 
-    <type type="community-kubernetes.FetchResourceAsYaml" label="Fetch Resource as YAML (Container)" extends="community-container.RemoteCommand" description="Fetches the Kubernetes resources in YAML format">
+    <type type="community-kubernetes.FetchResourceAsYaml" label="Fetch Resource as YAML (Container)" extends="community-kubernetes.RemoteCommand" description="Fetches the Kubernetes resources in YAML format">
         <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#fetch-resource-as-yaml-container-" />
         <property name="namespace" kind="string" category="input" required="false" default="default">
             <input-hint method-ref="namespaceLookup"/>

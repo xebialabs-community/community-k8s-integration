@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/digital-ai/community-k8s-integration/k8s/cmd/wait"
+	"github.com/digital-ai/community-release-k8s-integration/k8s/cmd/wait"
 	coreV1 "k8s.io/api/core/v1"
 	"k8s.io/client-go/dynamic"
 	"strings"

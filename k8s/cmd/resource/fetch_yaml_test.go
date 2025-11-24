@@ -3,7 +3,7 @@ package resource
 import (
 	"context"
 	"fmt"
-	"github.com/digital-ai/community-k8s-integration/test"
+	"github.com/digital-ai/community-release-k8s-integration/test"
 	"gopkg.in/yaml.v3"
 	"reflect"
 	"testing"

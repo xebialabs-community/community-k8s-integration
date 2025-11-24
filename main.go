@@ -2,8 +2,8 @@ package main
 
 import (
 	"context"
-	"github.com/digital-ai/community-k8s-integration/k8s/cmd"
-	"github.com/digital-ai/community-k8s-integration/task/server"
+	"github.com/digital-ai/community-release-k8s-integration/k8s/cmd"
+	"github.com/digital-ai/community-release-k8s-integration/task/server"
 	"github.com/digital-ai/release-integration-sdk-go/runner"
 	"github.com/digital-ai/release-integration-sdk-go/task"
 	"github.com/digital-ai/release-integration-sdk-go/task/command"

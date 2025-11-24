@@ -2,7 +2,7 @@ package k8s
 
 import (
 	"encoding/base64"
-	"github.com/digital-ai/community-k8s-integration/task/server"
+	"github.com/digital-ai/community-release-k8s-integration/task/server"
 	_ "k8s.io/client-go/plugin/pkg/client/auth"
 	"k8s.io/client-go/rest"
 	"k8s.io/klog/v2"

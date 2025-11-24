@@ -3,7 +3,7 @@ package resource
 import (
 	"context"
 	"encoding/json"
-	"github.com/digital-ai/community-k8s-integration/test"
+	"github.com/digital-ai/community-release-k8s-integration/test"
 	"testing"
 )
 

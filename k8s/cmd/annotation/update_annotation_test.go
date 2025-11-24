@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/digital-ai/community-k8s-integration/test"
+	"github.com/digital-ai/community-release-k8s-integration/test"
 	"reflect"
 	"testing"
 )

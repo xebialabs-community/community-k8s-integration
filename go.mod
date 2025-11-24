@@ -1,4 +1,4 @@
-module github.com/digital-ai/community-k8s-integration
+module github.com/digital-ai/community-release-k8s-integration
 
 go 1.24.0
 

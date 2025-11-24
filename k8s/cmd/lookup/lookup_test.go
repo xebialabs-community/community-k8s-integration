@@ -3,7 +3,7 @@ package lookup
 import (
 	"context"
 	"fmt"
-	"github.com/digital-ai/community-k8s-integration/test"
+	"github.com/digital-ai/community-release-k8s-integration/test"
 	"github.com/digital-ai/release-integration-sdk-go/task"
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"

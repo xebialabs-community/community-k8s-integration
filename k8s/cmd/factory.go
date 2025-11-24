@@ -3,8 +3,8 @@ package cmd
 import (
 	"context"
 	"fmt"
-	"github.com/digital-ai/community-k8s-integration/k8s"
-	"github.com/digital-ai/community-k8s-integration/task/server"
+	"github.com/digital-ai/community-release-k8s-integration/k8s"
+	"github.com/digital-ai/community-release-k8s-integration/task/server"
 	"github.com/digital-ai/release-integration-sdk-go/task"
 	cmd "github.com/digital-ai/release-integration-sdk-go/task/command"
 	"github.com/pkg/errors"

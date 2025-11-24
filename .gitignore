@@ -43,4 +43,4 @@ gradle-app.setting
 # Cache of project
 .gradletasknamecache
 
-/community-k8s-integration
+/community-release-k8s-integration

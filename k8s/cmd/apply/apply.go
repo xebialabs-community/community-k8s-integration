@@ -5,7 +5,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"github.com/digital-ai/community-k8s-integration/k8s"
+	"github.com/digital-ai/community-release-k8s-integration/k8s"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/clientcredentials"
 	"io"
