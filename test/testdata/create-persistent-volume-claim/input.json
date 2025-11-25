@@ -1,0 +1,30 @@
+{
+  "task": {
+    "type": "community-kubernetes.CreatePersistentVolumeClaim",
+    "properties": [
+      {
+        "name": "namespace",
+        "value": "default",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "pvcName",
+        "value": "new-persistent-volume-claim",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "resourceRequirementsRequests",
+        "value": {
+          "storage": "1Gi"
+        },
+        "kind": "MAP_STRING_STRING",
+        "category": "input",
+        "password": false
+      }
+    ]
+  }
+}

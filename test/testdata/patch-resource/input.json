@@ -1,0 +1,35 @@
+{
+  "task": {
+    "type": "community-kubernetes.PatchResource",
+    "properties": [
+      {
+        "name": "kind",
+        "value": "TheKind",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "resourceName",
+        "value": "thekinds",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "namespace",
+        "value": "testns",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "yamlContent",
+        "value": "---\nmetadata:\n  labels:\n    new-label: new-label-value\n    label1: value2",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      }
+    ]
+  }
+}

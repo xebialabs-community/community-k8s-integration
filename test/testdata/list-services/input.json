@@ -1,0 +1,14 @@
+{
+    "task": {
+        "type": "community-kubernetes.ListServices",
+        "properties": [
+            {
+                "name": "namespace",
+                "value": "default",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            }
+        ]
+    }
+}

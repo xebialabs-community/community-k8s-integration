@@ -1,0 +1,14 @@
+{
+  "task": {
+    "type": "community-kubernetes.GetPersistentVolume",
+    "properties": [
+      {
+        "name": "pvName",
+        "value": "the-persistent-volume",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      }
+    ]
+  }
+}

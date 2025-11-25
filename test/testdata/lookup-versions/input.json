@@ -1,0 +1,7 @@
+{
+  "task": {
+    "type": "community-kubernetes.VersionLookup",
+    "properties": [
+    ]
+  }
+}

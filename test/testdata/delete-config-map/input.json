@@ -1,0 +1,21 @@
+{
+    "task": {
+        "type": "community-kubernetes.DeleteConfigMap",
+        "properties": [
+            {
+                "name": "namespace",
+                "value": "default",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },
+            {
+                "name": "configMapName",
+                "value": "the-config-map",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            }
+        ]
+    }
+}

@@ -1,0 +1,1 @@
+{"exitCode":0,"outputProperties":{"result":{"metadata":{"name":"the-persistent-volume"},"spec":{"capacity":{"storage":"0"},"hostPath":{"path":"/tmp/pv"},"accessModes":["ReadWriteMany","ReadWriteOne"],"storageClassName":"the-storage-class","volumeMode":"filesystem"},"status":{}}},"reportingRecords":[]}

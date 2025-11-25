@@ -1,0 +1,23 @@
+{
+  "task": {
+    "type": "community-kubernetes.UpdatePersistentVolume",
+    "properties": [
+      {
+        "name": "pvName",
+        "value": "the-persistent-volume",
+        "kind": "STRING",
+        "category": "input",
+        "password": false
+      },
+      {
+        "name": "capacity",
+        "value": {
+          "storage": "6Gi"
+        },
+        "kind": "MAP_STRING_STRING",
+        "category": "input",
+        "password": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+    "task": {
+        "type": "community-kubernetes.GetSecret",
+        "properties": [
+            {
+                "name": "namespace",
+                "value": "default",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },
+            {
+                "name": "secretName",
+                "value": "initial-secret",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            },
+            {
+                "name": "dataField",
+                "value": "password",
+                "kind": "STRING",
+                "category": "input",
+                "password": false
+            }
+        ]
+    }
+}

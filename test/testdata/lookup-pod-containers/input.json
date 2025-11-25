@@ -1,0 +1,31 @@
+{
+  "task": {
+    "type": "community-kubernetes.PodContainerLookup",
+    "properties": [
+      {
+        "name": "_ci",
+        "value": {
+          "properties": [
+            {
+              "name": "namespace",
+              "value": "default",
+              "kind": "CI",
+              "category": "input",
+              "password": false
+            },
+            {
+              "name": "podName",
+              "value": "pod1",
+              "kind": "CI",
+              "category": "input",
+              "password": false
+            }
+          ]
+        },
+        "kind": "CI",
+        "category": "input",
+        "password": false
+      }
+    ]
+  }
+}

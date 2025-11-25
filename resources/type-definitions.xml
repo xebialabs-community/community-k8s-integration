@@ -1,0 +1,873 @@
+<synthetic xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns="http://www.xebialabs.com/deployit/synthetic"
+           xsi:schemaLocation="http://www.xebialabs.com/deployit/synthetic synthetic.xsd">
+
+    <type type="community-kubernetes.APIServer" label="Kubernetes API Server (Container, Community)" extends="configuration.ContainerHttpConnection">
+        <property name="k8sAuthenticationMethod" label="Authentication method" kind="enum"
+                  default="Token">
+            <enum-values>
+                <value>Token</value>
+                <value>Client Certificate</value>
+                <value>OAuth2 Client Credentials</value>
+                <value>OIDC Flow</value>
+            </enum-values>
+        </property>
+        <property name="k8sAuthenticationMethod_DependentProperties"
+                  category="Authentication"
+                  kind="map_string_string"
+                  hidden="true"
+                  required="false"
+                  default="Token:bearerToken,Client&#x20;Certificate:clientCrt;clientKey,OAuth2&#x20;Client&#x20;Credentials:tokenUrl;oauthClientId;oauthClientSecret;scopes,OIDC&#x20;Flow:baseOidcUrl;oidcRealm;oauthClientId;oauthClientSecret;resourceUsername;resourcePassword;tokenField"/>
+        <property name="bearerToken" category="Authentication" password="true" kind="string" required="false"/>
+        <property name="clientCrt" category="Authentication" kind="string" required="false" description="Client Certificate file"/>
+        <property name="clientKey" category="Authentication" kind="string" required="false" description="Client Certificate Key"/>
+        <property name="tokenUrl" category="Authentication" kind="string" required="false" description="OAuth2 Token Url"/>
+        <property name="baseOidcUrl" category="Authentication" kind="string" required="false" description="OIDC Server Url"/>
+        <property name="oidcRealm" category="Authentication" kind="string" required="false" description="OIDC Realm"/>
+        <property name="oauthClientId" category="Authentication" kind="string" required="false" description="Authentication ClientID"/>
+        <property name="oauthClientSecret" category="Authentication" kind="string" required="false" password="true" description="Authentication Client Secret"/>
+        <property name="resourceUsername" category="Authentication" kind="string" required="false" description="Resource Username"/>
+        <property name="resourcePassword" category="Authentication" kind="string" required="false" password="true" description="Resource Password"/>
+        <property name="tokenField" category="Authentication" kind="enum" required="false" default="id_token" description="Token response field used as token in future requests">
+            <enum-values>
+                <value>id_token</value>
+                <value>access_token</value>
+            </enum-values>
+        </property>
+        <property name="scopes" category="Authentication" kind="string" required="false" description="OAuth2 Scopes"/>
+        <property name="insecure" kind="boolean" default="false" description="Server should be accessed without verifying the TLS certificate"/>
+        <property name="CA" label="Certificate Authority" kind="string" required="false" description="Trusted root certificates for server"/>
+        <property name="QPS" label="QPS" kind="integer" required="false" description="The maximum queries per second to the master from this client"/>
+        <property name="Burst" kind="integer" required="false" description="Maximum burst for throttle" />
+        <property name="providerType" kind="enum" default="AWS">
+            <enum-values>
+                <value>AWS</value>
+                <value>GCP</value>
+                <value>Azure</value>
+            </enum-values>
+        </property>
+
+        <!--hide unused properties-->
+        <property name="authenticationMethod"
+                  label="Authentication Method"
+                  kind="enum"
+                  enum-class="com.xebialabs.xlrelease.domain.configuration.HttpConnection$AuthenticationMethod"
+                  default="None"
+                  hidden="true">
+            <enum-values>
+                <value>None</value>
+            </enum-values>
+        </property>
+        <property name="username" default="empty" hidden="true"/>
+        <property name="password" password="true" default="empty" hidden="true"/>
+        <property name="domain" default="empty" hidden="true"/>
+        <property name="accessTokenUrl" default="empty" hidden="true"/>
+        <property name="clientId" default="empty" hidden="true"/>
+        <property name="clientSecret" password="true" default="empty" hidden="true"/>
+        <property name="scope" default="empty" hidden="true"/>
+        <property name="proxyHost" default="empty" hidden="true"/>
+        <property name="proxyPort" default="empty" hidden="true"/>
+        <property name="proxyUsername" default="empty" hidden="true"/>
+        <property name="proxyPassword" password="true" default="empty" hidden="true"/>
+        <property name="proxyDomain" default="empty" hidden="true"/>
+        <property name="testConnectionScript" default="community-kubernetes.TestConnection" hidden="true" />
+    </type>
+
+    <type type="community-kubernetes.RemoteCommand" extends="xlrelease.ContainerTask" virtual="true">
+        <!-- task UI properties -->
+        <property name="iconLocation" default="kubernetes-logo.svg" hidden="true"/>
+        <property name="taskColor" hidden="true" default="#009CDB"/>
+
+        <!-- container image - location of the task logic -->
+        <property name="image" required="true" hidden="true" default="@registry.url@/@registry.org@/@project.name@:@project.version@" transient="true"/>
+
+        <!-- task properties -->
+        <property name="server" kind="ci" category="input" referenced-type="community-kubernetes.APIServer" required="true"/>
+
+        <property name="errorMessage" kind="string" category="output" />
+    </type>
+
+    <type type="community-kubernetes.K8sCommand" extends="community-kubernetes.RemoteCommand" virtual="true">
+        <property name="commandResponse" kind="map_string_string" category="output" />
+    </type>
+
+    <type type="community-kubernetes.SecureK8sCommand" extends="community-kubernetes.RemoteCommand" virtual="true">
+        <property name="secureResponse" kind="string" category="output" password="true"/>
+    </type>
+
+    <type type="community-kubernetes.RemoteScript" extends="xlrelease.RemoteScriptExecution" virtual="true">
+        <property name="commandResponse" kind="map_string_string" category="output" />
+
+        <!-- container image - location of the task logic -->
+        <property name="image" required="true" hidden="true" default="@registry.url@/@registry.org@/@project.name@:@project.version@" transient="true"/>
+
+        <!-- task properties -->
+        <property name="server" kind="ci" category="input" referenced-type="community-kubernetes.APIServer" required="true"/>
+
+        <property name="errorMessage" kind="string" category="output" />
+    </type>
+
+    <type type="community-kubernetes.Apply" label="Apply Command (Container)" extends="community-kubernetes.K8sCommand" description="Executes the kubectl apply command">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#apply-command-container-" />
+        <property name="namespace" kind="string" category="input" required="false">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="manifestSource" kind="enum" default="content" category="input"
+                  description="A source type for the manifest file. It can be either file or content. For file type, file URL should be provided pointing to the raw YAML file location. For content type, paste in the YAML manifest definition in the text field." >
+            <enum-values>
+                <value>file</value>
+                <value>content</value>
+            </enum-values>
+        </property>
+        <property name="manifestSource_DependentProperties"
+                  category="input"
+                  kind="map_string_string"
+                  hidden="true"
+                  required="false"
+                  default="file:yamlLocation;yamlAuthenticationMethod,content:yamlContent"/>
+        <property name="yamlLocation" kind="string" category="input" required="false" description="URL location of the YAML manifest. URLs must point to the raw YAML file, e.g. if it is GitHub link, use raw file link here."/>
+        <property name="yamlAuthenticationMethod" label="Authentication method" category="input" kind="enum" default="No Auth" required="false">
+            <enum-values>
+                <value>No Auth</value>
+                <value>Token</value>
+                <value>Client Certificate</value>
+                <value>OAuth2 Client Credentials</value>
+                <value>OIDC Flow</value>
+            </enum-values>
+        </property>
+       <property name="yamlAuthenticationMethod_DependentProperties"
+                  category="input"
+                  kind="map_string_string"
+                  hidden="true"
+                  required="false"
+                  default="Token:bearerToken,Client&#x20;Certificate:clientCrt;clientKey,OAuth2&#x20;Client&#x20;Credentials:tokenUrl;oauthClientId;oauthClientSecret;scopes,OIDC&#x20;Flow:baseOidcUrl;oidcRealm;oauthClientId;oauthClientSecret;resourceUsername;resourcePassword;tokenField"/>
+        <property name="bearerToken" category="input" password="true" kind="string" required="false"/>
+        <property name="clientCrt" category="input" kind="string" required="false" description="Client Certificate file"/>
+        <property name="clientKey" category="input" kind="string" required="false" description="Client Certificate Key"/>
+        <property name="tokenUrl" category="input" kind="string" required="false" description="OAuth2 Token Url"/>
+        <property name="baseOidcUrl" category="input" kind="string" required="false" description="OIDC Server Url"/>
+        <property name="oidcRealm" category="input" kind="string" required="false" description="OIDC Realm"/>
+        <property name="oauthClientId" category="input" kind="string" required="false" description="Authentication ClientID"/>
+        <property name="oauthClientSecret" category="input" kind="string" required="false" password="true" description="Authentication Client Secret"/>
+        <property name="resourceUsername" category="input" kind="string" required="false" description="Resource Username"/>
+        <property name="resourcePassword" category="input" kind="string" required="false" password="true" description="Resource Password"/>
+        <property name="tokenField" category="input" kind="enum" required="false" default="id_token" description="Token response field used as token in future requests">
+            <enum-values>
+                <value>id_token</value>
+                <value>access_token</value>
+            </enum-values>
+        </property>
+        <property name="scopes" category="input" kind="string" required="false" description="OAuth2 Scopes"/>
+        <property name="yamlContent" kind="string" category="input" size="large" required="false"/>
+
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.ListServices" label="List all Services in Namespace (Container)" extends="community-kubernetes.K8sCommand" description="Lists all the services in the Kubernetes namespace">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#list-all-services-in-namespace-container-" />
+        <property name="namespace" kind="string" category="input" required="false" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.ListNamespaces" label="List all Namespaces (Container)" extends="community-kubernetes.K8sCommand" description="Lists all the namespaces in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#list-all-namespaces-container-" />
+    </type>
+
+    <type type="community-kubernetes.ExistsNamespace" label="Check if Namespace Exists (Container)" extends="community-kubernetes.K8sCommand" description="Checks if the namespace exists or not">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#check-namespace-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.CreateNamespace" label="Create Namespace (Container)" extends="community-kubernetes.K8sCommand" description="Creates a namespace in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#create-namespace-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default"/>
+    </type>
+
+    <type type="community-kubernetes.DeleteNamespace" label="Delete Namespace (Container)" extends="community-kubernetes.K8sCommand" description="Deletes a namespace in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#delete-namespace-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.CheckPodStatus" label="Check Status of Pods in Namespace (Container)" extends="community-kubernetes.K8sCommand" description="Checks the status of the pods in the specified namespace">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#check-status-of-pods-in-namespace-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="labelSelector" kind="string" category="input" required="false" default=""/>
+        <property name="retry" kind="integer" category="input" required="true" default="1"/>
+        <property name="delay" kind="integer" category="input" required="true" default="5"/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.GetSecret" label="Get Secret by Name in Namespace (Container)" extends="community-kubernetes.SecureK8sCommand" description="Gets the name of the secret in the namespace">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#get-secret-by-name-in-namespace-container-" />
+        <property name="namespace" kind="string" category="input" required="false" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="secretName" kind="string" category="input" required="true">
+            <input-hint method-ref="secretLookup"/>
+        </property>
+        <property name="dataField" kind="string" category="input" required="false" default="token"/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="secretLookup" delegate="remoteScriptLookup" script="community-kubernetes.SecretLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.CreateSecret" label="Create Secret (Container)" extends="community-kubernetes.K8sCommand" description="Creates a secret in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#create-secret-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="secretName" kind="string" category="input" required="true"/>
+        <property name="secretType" kind="enum" category="input" default="Opaque">
+            <enum-values>
+                <value>Opaque</value>
+                <value>kubernetes.io/service-account-token</value>
+                <value>kubernetes.io/dockercfg</value>
+                <value>kubernetes.io/dockerconfigjson</value>
+                <value>kubernetes.io/basic-auth</value>
+                <value>kubernetes.io/ssh-auth</value>
+                <value>kubernetes.io/tls</value>
+                <value>bootstrap.kubernetes.io/token</value>
+            </enum-values>
+        </property>
+        <property name="data" kind="map_string_string" category="input" required="true"/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.UpdateSecret" label="Update Secret (Container)" extends="community-kubernetes.K8sCommand" description="Updates the secret in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#update-secret-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="secretName" kind="string" category="input" required="true">
+            <input-hint method-ref="secretLookup"/>
+        </property>
+        <property name="data" kind="map_string_string" category="input" required="false"/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="secretLookup" delegate="remoteScriptLookup" script="community-kubernetes.SecretLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.PatchSecret" label="Patch Secret (Container)" extends="community-kubernetes.UpdateSecret" description="Patches the secret in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#patch-secret-container-" />
+    </type>
+
+    <type type="community-kubernetes.DeleteSecret" label="Delete Secret (Container)" extends="community-kubernetes.K8sCommand" description="Deletes a secret in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#delete-secret-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="secretName" kind="string" category="input" required="true">
+            <input-hint method-ref="secretLookup"/>
+        </property>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="secretLookup" delegate="remoteScriptLookup" script="community-kubernetes.SecretLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.GvkCommand" label="Group Version Kind input (Container)" extends="community-kubernetes.K8sCommand" virtual="true">
+        <property name="namespace" kind="string" category="input" required="false" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="group" kind="string" category="input" required="false">
+            <input-hint method-ref="groupLookup"/>
+        </property>
+        <property name="version" kind="string" category="input" required="false" default="v1">
+            <input-hint method-ref="versionLookup"/>
+        </property>
+        <property name="kind" kind="string" category="input" required="false">
+            <input-hint method-ref="kindLookup"/>
+        </property>
+        <property name="resourceName" kind="string" category="input" required="false">
+            <input-hint method-ref="gVKResourceLookup"/>
+        </property>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="groupLookup" delegate="remoteScriptLookup" script="community-kubernetes.GroupLookup" containerConnection="server"/>
+        <method name="versionLookup" delegate="remoteScriptLookup" script="community-kubernetes.VersionLookup" containerConnection="server"/>
+        <method name="kindLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindLookup" containerConnection="server"/>
+        <method name="gVKResourceLookup" delegate="remoteScriptLookup" script="community-kubernetes.GVKResourceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.ListLabels" label="List Labels for Resource (Container)" extends="community-kubernetes.GvkCommand" description="Lists the labels for the Kubernetes resources">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#list-labels-for-resource-container-" />
+    </type>
+
+    <type type="community-kubernetes.GetLabel" label="Get Label for Resource (Container)" extends="community-kubernetes.GvkCommand" description="Gets the label for the Kubernetes resources">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#get-label-for-resource-container-" />
+        <property name="label" kind="string" category="input" required="false"/>
+    </type>
+
+    <type type="community-kubernetes.CreateLabel" label="Create Label for Resource (Container)" extends="community-kubernetes.GvkCommand" description="Creates the labels for Kubernetes resources">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#create-label-for-resource-container-" />
+        <property name="label" kind="string" category="input" required="false"/>
+        <property name="labelValue" kind="string" category="input" required="false"/>
+    </type>
+
+    <type type="community-kubernetes.UpdateLabel" label="Update Label for Resource (Container)" extends="community-kubernetes.GvkCommand" description="Updates the label for Kubernetes resources">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#update-label-for-resource-container-" />
+        <property name="label" kind="string" category="input" required="false"/>
+        <property name="labelValue" kind="string" category="input" required="false"/>
+    </type>
+
+    <type type="community-kubernetes.DeleteLabel" label="Delete Label for Resource (Container)" extends="community-kubernetes.GvkCommand" description="Deletes the labels for Kubernetes resources">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#delete-label-for-resource-container-" />
+        <property name="label" kind="string" category="input" required="false"/>
+    </type>
+
+    <type type="community-kubernetes.ListAnnotations" label="List Annotations for Resource (Container)" extends="community-kubernetes.GvkCommand" description="Lists the annotations for the Kubernetes resources">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#list-annotations-for-resource-container-" />
+    </type>
+
+    <type type="community-kubernetes.GetAnnotation" label="Get Annotation for Resource (Container)" extends="community-kubernetes.GvkCommand" description="Gets the annotations for the Kubernetes resources">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#get-annotation-for-resource-container-" />
+        <property name="annotation" kind="string" category="input" required="false"/>
+    </type>
+
+    <type type="community-kubernetes.CreateAnnotation" label="Create Annotation for Resource (Container)" extends="community-kubernetes.GvkCommand" description="Creates an annotation in the Kubernetes resource">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#create-annotation-for-resources-container-" />
+        <property name="annotation" kind="string" category="input" required="false"/>
+        <property name="annotationValue" kind="string" category="input" required="false"/>
+    </type>
+
+    <type type="community-kubernetes.UpdateAnnotation" label="Update Annotation for Resource (Container)" extends="community-kubernetes.GvkCommand" description="Updates the annotation for Kubernetes resources">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#update-annotation-for-resource-container-" />
+        <property name="annotation" kind="string" category="input" required="false"/>
+        <property name="annotationValue" kind="string" category="input" required="false"/>
+    </type>
+
+    <type type="community-kubernetes.DeleteAnnotation" label="Delete Annotation for Resource (Container)" extends="community-kubernetes.GvkCommand" description="Deletes an annotation in the Kubernetes resource">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#delete-annotation-for-resource-container-" />
+        <property name="annotation" kind="string" category="input" required="false"/>
+    </type>
+
+    <type type="community-kubernetes.GetConfigMap" label="Get ConfigMap by Name in Namespace (Container)" extends="community-kubernetes.K8sCommand" description="Gets the name of the config map in the namespace">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#get-configmap-by-name-in-namespace-container-" />
+        <property name="namespace" kind="string" category="input" required="false" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="configMapName" kind="string" category="input" required="true">
+            <input-hint method-ref="configMapLookup"/>
+        </property>
+        <property name="dataField" kind="string" category="input" required="false"/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="configMapLookup" delegate="remoteScriptLookup" script="community-kubernetes.ConfigMapLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.CreateConfigMap" label="Create ConfigMap (Container)" extends="community-kubernetes.K8sCommand" description="Creates the config maps in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#create-configmap-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="configMapName" kind="string" category="input" required="true">
+            <input-hint method-ref="configMapLookup"/>
+        </property>
+        <property name="data" kind="map_string_string" category="input" required="false"/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="configMapLookup" delegate="remoteScriptLookup" script="community-kubernetes.ConfigMapLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.UpdateConfigMap" label="Update ConfigMap (Container)" extends="community-kubernetes.CreateConfigMap" description="Updates the config map in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#update-configmap-container-" />
+    </type>
+
+    <type type="community-kubernetes.PatchConfigMap" label="Patch ConfigMap (Container)" extends="community-kubernetes.UpdateConfigMap" description="Patches the config map in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#patch-configmap-container-" />
+    </type>
+
+    <type type="community-kubernetes.DeleteConfigMap" label="Delete ConfigMap (Container)" extends="community-kubernetes.K8sCommand" description="Deletes the config maps in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#delete-configmap-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="configMapName" kind="string" category="input" required="true">
+            <input-hint method-ref="configMapLookup"/>
+        </property>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="configMapLookup" delegate="remoteScriptLookup" script="community-kubernetes.ConfigMapLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.CheckResourceReadiness" label="Check Resource Readiness (Container)" extends="community-kubernetes.K8sCommand" description="Checks the readiness of the resources in Kubernetes">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#check-resource-readiness-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="kind" kind="enum" category="input" default="Deployment">
+            <enum-values>
+                <value>Deployment</value>
+                <value>StatefulSet</value>
+                <value>ReplicaSet</value>
+                <value>PersistentVolume</value>
+                <value>PersistentVolumeClaim</value>
+                <value>Pod</value>
+            </enum-values>
+        </property>
+        <property name="resourceName" kind="string" category="input" required="true">
+            <input-hint method-ref="kindResourceLookup"/>
+        </property>
+        <property name="timeout" kind="integer" category="input" required="true" default="5"/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="kindResourceLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindResourceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.WaitFor" label="Wait for Resource Conditions (Container)" extends="community-kubernetes.K8sCommand" description="Waits for specific conditions on a resource (such as a Pod, Deployment, or Service) to be met before proceeding">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#wait-resource-conditions-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="kind" kind="enum" category="input" default="Pod" description="Resource type we will wait for">
+            <enum-values>
+                <value>Deployment</value>
+                <value>Job</value>
+                <value>PersistentVolume</value>
+                <value>PersistentVolumeClaim</value>
+                <value>StatefulSet</value>
+                <value>ReplicaSet</value>
+                <value>Pod</value>
+            </enum-values>
+        </property>
+        <property name="resourceName" kind="string" category="input" required="false" description="Matched resource name, use labels or name">
+            <input-hint method-ref="kindResourceLookup"/>
+        </property>
+        <property name="timeout" kind="integer" category="input" required="true" default="30" description="Time in seconds to wait before returning error"/>
+        <property name="labels" kind="map_string_string" category="input" required="false" description="Matched resource labels, use labels or name"/>
+        <property name="conditions" kind="map_string_string" category="input" required="false" description="For description check out the Condition Options"/>
+        <property name="kind_DependentProperties"
+                  category="input"
+                  kind="map_string_string"
+                  hidden="true"
+                  required="false"
+                  default="Pod:podConditions,Job:jobConditions,ReplicaSet:replicaSetConditions,Deployment:deploymentConditions,StatefulSet:statefulSetConditions,PersistentVolume:persistedVolumeConditions,PersistentVolumeClaim:persistedVolumeClaimConditions"/>
+        <property name="podConditions" kind="string" category="input" readonly="true" size="medium" required="false" default="Pod conditions: Running, Pending, Failed, Succeeded. Values: true or false. If empty value is true"/>
+        <property name="jobConditions" kind="string" category="input" readonly="true" size="medium" required="false" default="Job conditions: Active, Succeeded, Failed. Value is expected number (int) of pods. If empty error will be returned"/>
+        <property name="replicaSetConditions" kind="string" category="input" readonly="true" size="medium" required="false" default="ReplicaSet conditions: FullyLabeledReplicas, ReadyReplicas, AvailableReplicas. Value can be expected number (int) of replicas. If empty, default is defined Replicas count"/>
+        <property name="deploymentConditions" kind="string" category="input" readonly="true" size="medium" required="false" default="Deployment conditions: ReadyReplicas, AvailableReplicas, UnavailableReplicas, UpdateReplicas. Value can be expected number (int) of replicas. If empty, default is defined Replicas count"/>
+        <property name="statefulSetConditions" kind="string" category="input" readonly="true" size="medium" required="false" default="StatefulSet conditions: ReadyReplicas, AvailableReplicas, CurrentReplicas, UpdateReplicas. Value can be expected number (int) of replicas. If empty, default is defined Replicas count"/>
+        <property name="persistedVolumeConditions" kind="string" category="input" readonly="true" size="medium" required="false" default="PersistentVolume conditions: Bound, Pending, Available, Released, Failed. Values: true or false. If empty value is true."/>
+        <property name="persistedVolumeClaimConditions" kind="string" category="input" readonly="true" size="medium" required="false" default="PersistentVolumeClaim - Bound, Pending, Lost. Values: true or false. If empty value is true."/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="kindResourceLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindResourceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.WaitForCustomResource" label="Wait for Custom Resource Conditions (Container)" extends="community-kubernetes.K8sCommand" description="Waits for specifc conditions on a custom definition resource to be met before proceeding">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#wait-custom-resource-conditions-container-" />
+        <property name="namespace" kind="string" category="input" required="false" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="kind" kind="string" category="input" description="Resource type we will wait for. Use exact type name e.g. PipelineRun, or HelmRepository">
+            <input-hint method-ref="kindLookup"/>
+        </property>
+        <property name="resourceName" kind="string" category="input" required="false" description="Matched resource name, use labels or name">
+            <input-hint method-ref="kindResourceLookup"/>
+        </property>
+        <property name="timeout" kind="integer" category="input" required="true" default="30" description="Time in seconds to wait before returning error"/>
+        <property name="labels" kind="map_string_string" category="input" required="false" description="Matched resource labels, use labels or name"/>
+        <property name="conditions" kind="map_string_string" category="input" required="false" description="For description check out the Condition Options"/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="kindLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindLookup" containerConnection="server"/>
+        <method name="kindResourceLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindResourceLookup" containerConnection="server"/>
+    </type>
+
+
+    <type type="community-kubernetes.FetchResourceAsYaml" label="Fetch Resource as YAML (Container)" extends="community-kubernetes.RemoteCommand" description="Fetches the Kubernetes resources in YAML format">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#fetch-resource-as-yaml-container-" />
+        <property name="namespace" kind="string" category="input" required="false" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="kind" kind="string" category="input" required="true">
+            <input-hint method-ref="kindLookup"/>
+        </property>
+        <property name="resourceName" kind="string" category="input" required="true">
+            <input-hint method-ref="kindResourceLookup"/>
+        </property>
+        <property name="commandResponse" kind="string" size="large" category="output" />
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="kindLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindLookup" containerConnection="server"/>
+        <method name="kindResourceLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindResourceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.PatchResource" label="Patch Resource (Container)" extends="community-kubernetes.K8sCommand" description="Patches the Kubernetes resources">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#patch-resource-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="kind" kind="string" category="input" required="true">
+            <input-hint method-ref="kindLookup"/>
+        </property>
+        <property name="resourceName" kind="string" category="input" required="true">
+            <input-hint method-ref="kindResourceLookup"/>
+        </property>
+        <property name="yamlLocation" kind="string" category="input" required="false"/>
+        <property name="yamlContent" kind="string" category="input" size="large" required="false"/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="kindLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindLookup" containerConnection="server"/>
+        <method name="kindResourceLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindResourceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.ExecCommand" label="Execute Command (Container)" extends="community-kubernetes.K8sCommand" description="Executes the given kubectl commands">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#execute-command-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default" description="The Kubernetes namespace in which the target pod is located.">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="podName" kind="string" category="input" required="true" description="The name of the Kubernetes pod where the command will be executed.">
+            <input-hint method-ref="podLookup"/>
+        </property>
+        <property name="containerName" kind="string" category="input" required="false" description="The name of the container within the pod where the command will be executed. If not specified, the first container in the pod will be used.">
+            <input-hint method-ref="podContainerLookup"/>
+        </property>
+        <property name="command" kind="string" category="input" required="true" description="The command to be executed within the specified container of the selected pod"/>
+        <property name="returnResult" kind="boolean" category="input" required="true" description="When enabled, the output of the command is shown in the output property ‘result’"/>
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="podLookup" delegate="remoteScriptLookup" script="community-kubernetes.PodLookup" containerConnection="server"/>
+        <method name="podContainerLookup" delegate="remoteScriptLookup" script="community-kubernetes.PodContainerLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.ListPersistentVolumes" label="List Persistent Volumes (Container)" extends="community-kubernetes.K8sCommand" description="Lists persistent volumes in the cluster">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#list-persistent-volumes-container-" />
+    </type>
+
+    <type type="community-kubernetes.GetPersistentVolume" label="Get Persistent Volume (Container)" extends="community-kubernetes.K8sCommand" description="Gets persistent volumes in the cluster">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#get-persistent-volumes-container-" />
+        <property name="pvName" label="Name" kind="string" category="input" required="true">
+            <input-hint method-ref="persistentVolumeLookup"/>
+        </property>
+
+        <method name="persistentVolumeLookup" delegate="remoteScriptLookup" script="community-kubernetes.PersistentVolumeLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.CreatePersistentVolume" label="Create Persistent Volume (Container)" extends="community-kubernetes.K8sCommand" description="Creates persistent volumes in the cluster">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#create-persistent-volume-container-" />
+        <property name="pvName" label="Name" kind="string" category="input" required="true"/>
+        <property name="labels" kind="map_string_string" category="input" required="false"/>
+        <property name="annotations" kind="map_string_string" category="input" required="false"/>
+        <property name="capacity" category="input" kind="map_string_string" required="false" description="Persistent volume's resources and capacity"/>
+        <property name="accessModes" category="input" required="false" description="Contains all ways the volume can be mounted" kind="list_of_string"/>
+        <property name="persistentVolumeReclaimPolicy" required="false" kind="enum" category="input" default="" description="Defines what happens to a persistent volume when released from its claim">
+            <enum-values>
+                <value/>
+                <value>Recycle</value>
+                <value>Delete</value>
+                <value>Retain</value>
+            </enum-values>
+        </property>
+        <property name="mountOptions" category="input" required="false" description="List of mount options" kind="list_of_string"/>
+        <property name="storageClassName" kind="string" category="input" required="false" description="Name of StorageClass to which this persistent volume belongs"/>
+        <property name="volumeMode" required="false" kind="enum" category="input" default="Filesystem" description="Describes how a volume is intended to be consumed">
+            <enum-values>
+                <value>Block</value>
+                <value>Filesystem</value>
+            </enum-values>
+        </property>
+
+        <property name="persistentVolumeSource" label="Persistent Volume Source" kind="enum" category="input" default="HostPath">
+            <enum-values>
+                <value>HostPath</value>
+                <value>Local</value>
+                <value>GCEPersistentDisk</value>
+                <value>AWSElasticBlockStore</value>
+                <value>Glusterfs</value>
+                <value>NFS</value>
+                <value>RBD</value>
+                <value>ISCSI</value>
+                <value>Cinder</value>
+                <value>CephFS</value>
+                <value>FC</value>
+                <value>Flocker</value>
+                <value>FlexVolume</value>
+                <value>AzureFile</value>
+                <value>VsphereVolume</value>
+                <value>Quobyte</value>
+                <value>AzureDisk</value>
+                <value>PhotonPersistentDisk</value>
+                <value>PortworxVolume</value>
+                <value>ScaleIO</value>
+                <value>StorageOS</value>
+                <value>CSI</value>
+            </enum-values>
+        </property>
+
+        <property name="persistentVolumeSource_DependentProperties"
+                  category="input"
+                  kind="map_string_string"
+                  hidden="true"
+                  required="false"
+                  default="HostPath:pvsPath;pvsType,Local:pvsPath;pvsFsType,GCEPersistentDisk:pvsPdName;pvsFsType;pvsPartition;pvsReadOnly,AWSElasticBlockStore:pvsVolumeID;pvsFsType;pvsPartition;pvsReadOnly,Glusterfs:pvsEndpointsName;pvsPath;pvsReadOnly;pvsEndpointsNamespace,NFS:pvsServer;pvsPath;pvsReadOnly,RBD:pvsCephMonitors;pvsRBDImage;pvsRBDPool;pvsRadosUser;pvsKeyring;pvsReadOnly;pvsSecretRefName;pvsSecretRefNamespace,ISCSI:pvsTargetPortal;pvsIQN;pvsLun;pvsISCSIInterface;pvsFsType;pvsReadOnly;pvsPortals;pvsDiscoveryCHAPAuth;pvsSessionCHAPAuth;pvsInitiatorName;pvsSecretRefName;pvsSecretRefNamespace,Cinder:pvsVolumeID;pvsFsType;pvsReadOnly;pvsSecretRefName;pvsSecretRefNamespace,CephFS:pvsMonitors;pvsPath;pvsUser;pvsSecretFile;pvsReadOnly;pvsSecretRefName;pvsSecretRefNamespace,FC:pvsTargetWWNs;pvsLun;pvsFsType;pvsReadOnly;pvsWWIDs,Flocker:pvsDatasetName;pvsDatasetUUID,FlexVolume:pvsDriver;pvsFsType;pvsReadOnly;pvsOptions;pvsSecretRefName;pvsSecretRefNamespace,AzureFile:pvsSecretName;pvsShareName;pvsReadOnly;pvsSecretNamespace,VsphereVolume:pvsVolumePath;pvsFsType;pvsStoragePolicyName;pvsStoragePolicyID,Quobyte:pvsRegistry;pvsVolume;pvsReadOnly;pvsUser;pvsGroup;pvsTenant,AzureDisk:pvsDiskName;pvsDataDiskURI;pvsFsType;pvsCachingMode;pvsReadOnly;pvsKind,PhotonPersistentDisk:pvsPdID;pvsFsType,PortworxVolume:pvsVolumeID;pvsFsType;pvsReadOnly,ScaleIO:pvsGateway;pvsSystem;pvsSSLEnabled;pvsProtectionDomain;pvsStoragePool;pvsStorageMode;pvsVolumeName;pvsFsType;pvsReadOnly;pvsSecretRefName;pvsSecretRefNamespace,StorageOS:pvsVolumeName;pvsVolumeNamespace;pvsFsType;pvsReadOnly;pvsSecretRefName;pvsSecretRefNamespace,CSI:pvsDriver;pvsVolumeHandle;pvsFsType;pvsReadOnly;pvsVolumeAttributes;pvsControllerPublishSecretRefName;pvsControllerPublishSecretRefNamespace;pvsNodeStageSecretRefName;pvsNodeStageSecretRefNamespace;pvsNodePublishSecretRefName;pvsNodePublishSecretRefNamespace;pvsControllerExpandSecretRefName;pvsControllerExpandSecretRefNamespace;pvsNodeExpandSecretRefName;pvsNodeExpandSecretRefNamespace"/>
+        <property name="pvsPath" label="Path" category="input" kind="string" required="false"/>
+        <property name="pvsType" label="Type" category="input" kind="string" required="false"/>
+        <property name="pvsFsType" label="File System Type" category="input" kind="string" required="false"/>
+        <property name="pvsPdName" label="PD Resource Name" category="input" kind="string" required="false" description="Unique name of the PD resource in GCE"/>
+        <property name="pvsPartition" label="Partition" category="input" kind="integer" required="false" description="The partition in the volume that you want to mount"/>
+        <property name="pvsReadOnly" label="ReadOnly" category="input" kind="boolean" required="false"/>
+        <property name="pvsVolumeID" label="Volume ID" category="input" kind="string" required="false" description="Unique ID of the persistent disk resource in AWS"/>
+        <property name="pvsEndpointsName" label="Endpoint name" category="input" kind="string" required="false" description="Endpoint name that details Glusterfs topology"/>
+        <property name="pvsEndpointsNamespace" label="Endpoint namespace" category="input" kind="string" required="false" description="The namespace that contains Glusterfs endpoint"/>
+        <property name="pvsServer" label="File System Type" category="input" kind="string" required="false" description="Server is the hostname or IP address of the NFS server"/>
+        <property name="pvsCephMonitors" label="Ceph monitors" category="input" required="false" description="A collection of Ceph monitors" kind="list_of_string"/>
+        <property name="pvsRBDImage" label="Rados image name" category="input" kind="string" required="false"/>
+        <property name="pvsRBDPool" label="Rados pool name" category="input" kind="string" required="false"/>
+        <property name="pvsRadosUser" label="Rados user name" category="input" kind="string" required="false"/>
+        <property name="pvsKeyring" label="Keyring" category="input" kind="string" required="false" description="The path to key ring for RBDUser"/>
+        <property name="pvsTargetPortal" label="Target Portal" category="input" kind="string" required="false" description="The iSCSI Target Portal"/>
+        <property name="pvsIQN" label="IQN" category="input" kind="string" required="false" description="Target iSCSI Qualified Name"/>
+        <property name="pvsLun" label="Lun" category="input" kind="integer" required="false" description="Represents iSCSI Target Lun number"/>
+        <property name="pvsISCSIInterface" label="ISCSI Interface Name" category="input" kind="string" required="false" description="The interface Name that uses an iSCSI transport"/>
+        <property name="pvsPortals" label="Portals" category="input" required="false" description="The iSCSI Target Portal List" kind="list_of_string"/>
+        <property name="pvsDiscoveryCHAPAuth" label="Discovery CHAP authentication" category="input" kind="boolean" required="false" description="Defines whether support iSCSI Discovery CHAP authentication"/>
+        <property name="pvsSessionCHAPAuth" label="Session CHAP authentication" category="input" kind="boolean" required="false" description="Defines whether support iSCSI Session CHAP authentication"/>
+        <property name="pvsInitiatorName" label="Initiator Name" category="input" kind="string" required="false" description="The custom iSCSI Initiator Name"/>
+        <property name="pvsMonitors" label="Ceph monitors" category="input" required="false" description="A collection of Ceph monitors" kind="list_of_string"/>
+        <property name="pvsUser" label="Rados user name" category="input" kind="string" required="false"/>
+        <property name="pvsSecretFile" label="Secret file" category="input" kind="string" required="false" description="The path to key ring for User"/>
+        <property name="pvsTargetWWNs" label="Target WWNs" category="input" required="false" description="FC target worldwide names" kind="list_of_string"/>
+        <property name="pvsWWIDs" label="WWIDs" category="input" required="false" description="FC volume world wide identifiers" kind="list_of_string"/>
+        <property name="pvsDatasetName" label="Dataset Name" category="input" kind="string" required="false" description="Name of the dataset stored as metadata -> name on the dataset for Flocker"/>
+        <property name="pvsDatasetUUID" label="Dataset UUID" category="input" kind="string" required="false" description="This is unique identifier of a Flocker dataset"/>
+        <property name="pvsDriver" label="Dataset UUID" category="input" kind="string" required="false" description="The name of the driver to use for this volume"/>
+        <property name="pvsOptions" label="Options" category="input" kind="map_string_string" required="false" description="Holds extra command options if any"/>
+        <property name="pvsSecretName" label="Secret Name" category="input" kind="string" required="false" description="The name of secret that contains Azure Storage Account Name and Key"/>
+        <property name="pvsShareName" label="Share Name" category="input" kind="string" required="false" description="The azure Share Name"/>
+        <property name="pvsSecretNamespace" label="Secret Namespace" category="input" kind="string" required="false" description="The namespace of the secret that contains Azure Storage Account Name and Key"/>
+        <property name="pvsVolumePath" label="Volume Path" category="input" kind="string" required="false" description="Path that identifies vSphere volume vmdk"/>
+        <property name="pvsStoragePolicyName" label="Storage Policy Name" category="input" kind="string" required="false" description="Storage Policy Based Management (SPBM) profile name"/>
+        <property name="pvsStoragePolicyID" label="Storage Policy ID" category="input" kind="string" required="false" description="Storage Policy Based Management (SPBM) profile ID associated with the StoragePolicyName"/>
+        <property name="pvsRegistry" label="Registry" category="input" kind="string" required="false" description="Represents a single or multiple Quobyte Registry services"/>
+        <property name="pvsVolume" label="Volume" category="input" kind="string" required="false" description="References an already created Quobyte volume by name"/>
+        <property name="pvsGroup" label="Group" category="input" kind="string" required="false" description="Group to map volume access to"/>
+        <property name="pvsTenant" label="Tenant" category="input" kind="string" required="false" description="Tenant owning the given Quobyte volume in the Backend"/>
+        <property name="pvsDiskName" label="Disk Name" category="input" kind="string" required="false" description="Name of the data disk in the blob storage"/>
+        <property name="pvsDataDiskURI" label="Data Disk URI" category="input" kind="string" required="false" description="URI of data disk in the blob storage"/>
+        <property name="pvsCachingMode" label="Caching Mode" category="input" kind="string" required="false" description="Host Caching mode: None, Read Only, Read Write"/>
+        <property name="pvsKind" label="Kind" category="input" kind="string" required="false" description="Shared: multiple blob disks per storage account,  Dedicated: single blob disk per storage account,  Managed: azure managed data disk (only in managed availability set)"/>
+        <property name="pvsPdID" label="Pd ID" category="input" kind="string" required="false" description="ID that identifies Photon Controller persistent disk"/>
+        <property name="pvsGateway" label="Gateway" category="input" kind="string" required="false" description="The host address of the ScaleIO API Gateway"/>
+        <property name="pvsSystem" label="System" category="input" kind="string" required="false" description="The name of the storage system as configured in ScaleIO"/>
+        <property name="pvsSSLEnabled" label="SSL Enabled" category="input" kind="boolean" required="false" description="Enable/disable SSL communication with Gateway" default="false"/>
+        <property name="pvsProtectionDomain" label="Protection Domain" category="input" kind="string" required="false" description="The name of the ScaleIO Protection Domain for the configured storage"/>
+        <property name="pvsStoragePool" label="Storage Pool" category="input" kind="string" required="false" description="The ScaleIO Storage Pool associated with the protection domain"/>
+        <property name="pvsStorageMode" label="Storage Mode" category="input" kind="string" required="false" description="Indicates whether the storage for a volume should be ThickProvisioned or ThinProvisioned"/>
+        <property name="pvsVolumeName" label="Volume Name" category="input" kind="string" required="false" description="The name of a volume already created in the ScaleIO system"/>
+        <property name="pvsVolumeNamespace" label="Volume Namespace" category="input" kind="string" required="false" description="Specifies the scope of the volume within StorageOS"/>
+        <property name="pvsVolumeHandle" label="Volume Handle" category="input" kind="string" required="false" description="The unique volume name returned by the CSI volume"/>
+        <property name="pvsVolumeAttributes" label="Volume Attributes" category="input" kind="map_string_string" required="false" description="VolumeAttributes of the volume to publish"/>
+        <property name="pvsSecretRefName" label="Secret Reference Name" category="input" kind="string" required="false" description="Name is unique within a namespace to reference a secret resource"/>
+        <property name="pvsSecretRefNamespace" label="Secret Reference Namespace" category="input" kind="string" required="false" description="Defines the space within which the secret name must be unique"/>
+        <property name="pvsControllerPublishSecretRefName" label="Controller Publish Secret Reference Name" category="input" kind="string" required="false"/>
+        <property name="pvsControllerPublishSecretRefNamespace" label="Controller Publish Secret Reference Namespace" category="input" kind="string" required="false"/>
+        <property name="pvsNodeStageSecretRefName" label="Node Stage Secret Reference Name" category="input" kind="string" required="false"/>
+        <property name="pvsNodeStageSecretRefNamespace" label="Node Stage Secret Reference Namespace" category="input" kind="string" required="false"/>
+        <property name="pvsNodePublishSecretRefName" label="Node Publish Secret Reference Name" category="input" kind="string" required="false"/>
+        <property name="pvsNodePublishSecretRefNamespace" label="Node Publish Secret Reference Namespace" category="input" kind="string" required="false"/>
+        <property name="pvsControllerExpandSecretRefName" label="Controller Expand Secret Reference Names" category="input" kind="string" required="false"/>
+        <property name="pvsControllerExpandSecretRefNamespace" label="Controller Expand Secret Reference Namespace" category="input" kind="string" required="false"/>
+        <property name="pvsNodeExpandSecretRefName" label="Node Secret Reference Names" category="input" kind="string" required="false"/>
+        <property name="pvsNodeExpandSecretRefNamespace" label="Node Expand Secret Reference Namespace" category="input" kind="string" required="false"/>
+        <property name="nodeAffinity" category="input" kind="string" size="large" required="false" description="Constraints that limit what nodes this volume can be accessed from. Should be provided in yaml format starting with nodeAffinity:"/>
+    </type>
+
+    <type type="community-kubernetes.UpdatePersistentVolume" label="Update Persistent Volume (Container)" extends="community-kubernetes.K8sCommand" description="Updates persistent volumes in the cluster">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#update-persistent-volumes-container-" />
+        <property name="pvName" label="Name" kind="string" category="input" required="true">
+            <input-hint method-ref="persistentVolumeLookup"/>
+        </property>
+        <property name="labels" kind="map_string_string" category="input" required="false"/>
+        <property name="annotations" kind="map_string_string" category="input" required="false"/>
+        <property name="capacity" category="input" kind="map_string_string" required="false" description="Persistent volume's resources and capacity"/>
+        <property name="accessModes" category="input" required="false" description="Contains all ways the volume can be mounted" kind="list_of_string"/>
+        <property name="persistentVolumeReclaimPolicy" required="false" kind="enum" category="input" default="" description="Defines what happens to a persistent volume when released from its claim">
+            <enum-values>
+                <value/>
+                <value>Recycle</value>
+                <value>Delete</value>
+                <value>Retain</value>
+            </enum-values>
+        </property>
+        <property name="mountOptions" category="input" required="false" description="List of mount options" kind="list_of_string"/>
+
+        <method name="persistentVolumeLookup" delegate="remoteScriptLookup" script="community-kubernetes.PersistentVolumeLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.DeletePersistentVolume" label="Delete Persistent Volume (Container)" extends="community-kubernetes.K8sCommand" description="Deletes persistent volumes in the cluster">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#delete-persistent-volume-container-" />
+        <property name="pvName" label="Name" kind="string" category="input" required="true">
+            <input-hint method-ref="persistentVolumeLookup"/>
+        </property>
+
+        <method name="persistentVolumeLookup" delegate="remoteScriptLookup" script="community-kubernetes.PersistentVolumeLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.ListPersistentVolumeClaims" label="List Persistent Volume Claims (Container)" extends="community-kubernetes.K8sCommand" description="Lists persistent volume claims in the cluster">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#list-persistent-volume-claims-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.GetPersistentVolumeClaim" label="Get Persistent Volume Claim (Container)" extends="community-kubernetes.K8sCommand" description="Gets persistent volume claims in the cluster">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#get-persistent-volume-claims-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="pvcName" label="Name" kind="string" category="input" required="true">
+            <input-hint method-ref="persistentVolumeClaimLookup"/>
+        </property>
+
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="persistentVolumeClaimLookup" delegate="remoteScriptLookup" script="community-kubernetes.PersistentVolumeClaimLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.CreatePersistentVolumeClaim" label="Create Persistent Volume Claim (Container)" extends="community-kubernetes.K8sCommand" description="Creates persistent volume claims in the cluster">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#create-persistent-volume-claims-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="pvcName" label="Name" kind="string" category="input" required="true"/>
+        <property name="labels" kind="map_string_string" category="input" required="false"/>
+        <property name="annotations" kind="map_string_string" category="input" required="false"/>
+        <property name="accessModes" category="input" required="false" description="Contains the desired access modes the volume should have" kind="list_of_string"/>
+        <property name="labelSelector" category="input" kind="string" size="large" required="false" description="Selector is a label query over volumes to consider for binding. Should be provided in yaml format starting with selector:"/>
+        <property name="resourceRequirementsLimits" category="input" kind="map_string_string" required="false" description="Describes the maximum amount of compute resources allowed"/>
+        <property name="resourceRequirementsRequests" category="input" kind="map_string_string" required="false" description="Describes the minimum amount of compute resources required"/>
+        <property name="resourceRequirementsClaims" category="input" required="false" description="Deprecated in Kubernetes API from v1.28. This field won't be used. Lists the names of resources, defined in spec.resourceClaims" kind="list_of_string"/>
+        <property name="volumeName" kind="string" category="input" required="false" description="The binding reference to the PersistentVolume backing this claim">
+            <input-hint method-ref="persistentVolumeLookup"/>
+        </property>
+        <property name="storageClassName" kind="string" category="input" required="false" description="The name of the StorageClass required by the claim"/>
+        <property name="volumeMode" required="false" kind="enum" category="input" default="Filesystem" description="Defines what type of volume is required by the claim">
+            <enum-values>
+                <value>Block</value>
+                <value>Filesystem</value>
+            </enum-values>
+        </property>
+        <property name="dataSourceApiGroup" label="Data Source Api Group" kind="string" category="input" required="false"/>
+        <property name="dataSourceKind" label="Data Source Kind" kind="string" category="input" required="false"/>
+        <property name="dataSourceName" label="Data Source Name" kind="string" category="input" required="false"/>
+        <property name="dataSourceRefApiGroup" label="Data Source Reference Api Group" kind="string" category="input" required="false"/>
+        <property name="dataSourceRefKind" label="Data Source Reference Kind" kind="string" category="input" required="false"/>
+        <property name="dataSourceRefName" label="Data Source Reference Name" kind="string" category="input" required="false"/>
+        <property name="dataSourceRefNamespace" label="Data Source Reference Namespace" kind="string" category="input" required="false"/>
+
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="persistentVolumeLookup" delegate="remoteScriptLookup" script="community-kubernetes.PersistentVolumeLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.UpdatePersistentVolumeClaim" label="Update Persistent Volume Claim (Container)" extends="community-kubernetes.K8sCommand" description="Updates persistent volume claims in the cluster">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#update-persistent-volume-claim-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="pvcName" label="Name" kind="string" category="input" required="true">
+            <input-hint method-ref="persistentVolumeClaimLookup"/>
+        </property>
+        <property name="labels" kind="map_string_string" category="input" required="false"/>
+        <property name="annotations" kind="map_string_string" category="input" required="false"/>
+        <property name="resourceRequirementsRequests" category="input" kind="map_string_string" required="false" description="Describes the minimum amount of compute resources required"/>
+
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="persistentVolumeClaimLookup" delegate="remoteScriptLookup" script="community-kubernetes.PersistentVolumeClaimLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.DeletePersistentVolumeClaim" label="Delete Persistent Volume Claim (Container)" extends="community-kubernetes.K8sCommand" description="Deletes persistent volume claims in the cluster">
+        <property name="documentationPage" required="false" hidden="true" default="how-to/container-kubernetes-plugin.html#delete-persistent-volume-claim-container-" />
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="pvcName" label="Name" kind="string" category="input" required="true">
+            <input-hint method-ref="persistentVolumeClaimLookup"/>
+        </property>
+
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="persistentVolumeClaimLookup" delegate="remoteScriptLookup" script="community-kubernetes.PersistentVolumeClaimLookup" containerConnection="server"/>
+    </type>
+
+    <type type="community-kubernetes.TestConnection" label="Test connection" extends="community-kubernetes.RemoteScript"/>
+
+    <type type="community-kubernetes.NamespaceLookup" label="Namespace Lookup" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+        <property name="_attributes" kind="map_string_string" category="input" required="true"/>
+        <property name="_parameters" kind="ci" category="input" referenced-type="udm.Parameters" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.SecretLookup" label="Secret name Lookup" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+        <property name="_attributes" kind="map_string_string" category="input" required="true"/>
+        <property name="_parameters" kind="ci" category="input" referenced-type="udm.Parameters" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.ConfigMapLookup" label="ConfigMap name Lookup" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+        <property name="_attributes" kind="map_string_string" category="input" required="true"/>
+        <property name="_parameters" kind="ci" category="input" referenced-type="udm.Parameters" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.PodLookup" label="Pod name Lookup" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+        <property name="_attributes" kind="map_string_string" category="input" required="true"/>
+        <property name="_parameters" kind="ci" category="input" referenced-type="udm.Parameters" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.PodContainerLookup" label="Pod Container name Lookup" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+        <property name="_attributes" kind="map_string_string" category="input" required="true"/>
+        <property name="_parameters" kind="ci" category="input" referenced-type="udm.Parameters" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.GroupLookup" label="Group Lookup" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+        <property name="_attributes" kind="map_string_string" category="input" required="true"/>
+        <property name="_parameters" kind="ci" category="input" referenced-type="udm.Parameters" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.VersionLookup" label="Version Lookup" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+        <property name="_attributes" kind="map_string_string" category="input" required="true"/>
+        <property name="_parameters" kind="ci" category="input" referenced-type="udm.Parameters" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.KindLookup" label="Kind Lookup" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+        <property name="_attributes" kind="map_string_string" category="input" required="true"/>
+        <property name="_parameters" kind="ci" category="input" referenced-type="udm.Parameters" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.KindResourceLookup" label="Resource name Lookup by Kind" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+        <property name="_attributes" kind="map_string_string" category="input" required="true"/>
+        <property name="_parameters" kind="ci" category="input" referenced-type="udm.Parameters" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.GVKResourceLookup" label="Resource name Lookup by Group, Version and Kind" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+        <property name="_attributes" kind="map_string_string" category="input" required="true"/>
+        <property name="_parameters" kind="ci" category="input" referenced-type="udm.Parameters" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.PersistentVolumeLookup" label="Persistent Volume name Lookup" extends="community-kubernetes.RemoteScript">
+    </type>
+
+    <type type="community-kubernetes.PersistentVolumeClaimLookup" label="Persistent Volume Claim name Lookup" extends="community-kubernetes.RemoteScript">
+        <property name="_ci" kind="ci" category="input" referenced-type="community-kubernetes.K8sCommand" required="true"/>
+    </type>
+
+    <type type="community-kubernetes.DeleteResource" label="Delete Resource (Container)" extends="community-kubernetes.K8sCommand" description="Delete generic k8s resource">
+        <property name="kind" kind="string" category="input" required="true">
+            <input-hint method-ref="kindLookup"/>
+        </property>
+        <property name="namespace" kind="string" category="input" required="true" default="default">
+            <input-hint method-ref="namespaceLookup"/>
+        </property>
+        <property name="resourceName" label="Resource Name" kind="string" category="input" required="true">
+            <input-hint method-ref="resourceLookup"/>
+        </property>
+
+        <method name="namespaceLookup" delegate="remoteScriptLookup" script="community-kubernetes.NamespaceLookup" containerConnection="server"/>
+        <method name="resourceLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindResourceLookup" containerConnection="server"/>
+        <method name="kindLookup" delegate="remoteScriptLookup" script="community-kubernetes.KindLookup" containerConnection="server"/>
+    </type>
+</synthetic>
